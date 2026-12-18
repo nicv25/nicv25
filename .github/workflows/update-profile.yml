@@ -1,0 +1,37 @@
+# Regenera las imágenes con datos reales (ciudad de contribuciones y galaxia)
+# una vez al día, y también cuando lo lances a mano desde la pestaña Actions.
+name: Actualizar perfil
+
+on:
+  schedule:
+    - cron: "0 6 * * *"   # todos los días a las 06:00 UTC (01:00 en Bogotá)
+  workflow_dispatch:       # botón "Run workflow" en GitHub
+  push:
+    branches: [main]
+    paths: ["scripts/**"]  # si cambias un script, se regenera todo
+
+permissions:
+  contents: write          # necesario para hacer commit de las imágenes nuevas
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generar imágenes
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/build_all.py
+
+      - name: Guardar cambios (solo si algo cambió)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets
+          git diff --cached --quiet || git commit -m "chore: actualizar imágenes del perfil"
+          git push

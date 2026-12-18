@@ -1,0 +1,4 @@
+# Capturas de prueba y versiones descartadas del banner (solo locales)
+shots/
+assets/src/banner_ai_v*.png
+__pycache__/
